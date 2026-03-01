@@ -33,6 +33,7 @@ from speechmatics.client import WebsocketClient
 from speechmatics.models import AudioSettings, ConnectionSettings, TranscriptionConfig
 
 from grafana import GrafanaClient
+from twilio_caller import make_alert_call
 
 # ── Setup ──────────────────────────────────────────────────────────────
 load_dotenv()
@@ -319,6 +320,7 @@ async def anomaly_watcher(grafana: GrafanaClient):
                              ". ".join(anomalies[:3])  # cap at 3 alerts per cycle
                 await broadcast({"type": "alert", "anomalies": anomalies})
                 await speak(alert_text)
+                asyncio.create_task(make_alert_call(alert_text))
         except Exception as e:
             print(f"[Anomaly watcher error] {e}")
 

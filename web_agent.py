@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 import httpx
 
 from grafana import GrafanaClient
+from twilio_caller import make_alert_call
 
 
 load_dotenv()
@@ -139,6 +140,7 @@ async def anomaly_watcher(app: web.Application):
                 alert_text = "Heads up. I spotted anomalies. " + ". ".join(anomalies[:3])
                 await ws_broadcast(app, {"type": "alert", "anomalies": anomalies})
                 await ws_broadcast(app, {"type": "aria", "text": alert_text})
+                asyncio.create_task(make_alert_call(alert_text))
         except Exception:
             pass
         await asyncio.sleep(ANOMALY_CHECK_INTERVAL)
